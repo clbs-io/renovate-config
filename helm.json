@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Repos containing Helm charts. Layer on top of :base. NO automerge by default — charts routinely break on minors. ALLOW-LIST model: add packageRules granting minor+patch automerge to vetted charts in the consumer repo (or promote here once proven). IMPORTANT: an allow-list rule must also UNGROUP the package (set \"groupName\": null) — a grouped branch automerges only if EVERY upgrade in it is automerged.",
+  "packageRules": [
+    {
+      "description": "Chart dependencies are grouped per chart and never automerged by default.",
+      "matchManagers": [
+        "helmv3"
+      ],
+      "groupName": "chart {{parentDir}}",
+      "automerge": false
+    }
+  ]
+}

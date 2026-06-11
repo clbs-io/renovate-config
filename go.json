@@ -1,0 +1,47 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Go repos. Layer on top of :base. Automerge minor+patch for Go modules (deny-list below) — Go semver discipline is trustworthy.",
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "packageRules": [
+    {
+      "description": "Automerge minor+patch for Go module deps. Majors always raise PRs. DENY-LIST offenders below this rule.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "DENY-LIST: grpc v1.74.0 is broken — hold around it.",
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "google.golang.org/grpc"
+      ],
+      "allowedVersions": "<v1.74.0 || >v1.74.0"
+    },
+    {
+      "description": "DENY-LIST: go/toolchain directives in go.mod follow the CI toolchain manually, same as the golang image below.",
+      "matchDatasources": [
+        "golang-version"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "DENY-LIST: golang Docker base image is aligned with the CI toolchain manually (regex also catches registry-prefixed forms like docker.io/library/golang).",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/(^|\\/)golang$/"
+      ],
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "clbs-io org-wide Renovate policy. Technology-neutral — layer a tech preset (:go, :helm) on top. Notes: rebaseWhen=automerging means non-automerge branches are never auto-rebased — refresh via the Dependency Dashboard or the 'rebase' label. Merge method is a GitHub repo setting; Renovate's automergeStrategy is not supported on GitHub and must not be set here.",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Prague",
+  "configMigration": true,
+  "semanticCommits": "enabled",
+  "prCreation": "not-pending",
+  "minimumReleaseAge": "1 day",
+  "internalChecksFilter": "none",
+  "rebaseWhen": "automerging",
+  "recreateWhen": "always",
+  "prConcurrentLimit": 0,
+  "branchConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "labels": [
+    "dependencies"
+  ],
+  "automergeType": "pr",
+  "packageRules": [
+    {
+      "description": "codacy/git-version 2.8.4/2.8.5 are broken; used in CI workflows across repos.",
+      "matchPackageNames": [
+        "codacy/git-version"
+      ],
+      "matchDatasources": [
+        "github-tags"
+      ],
+      "allowedVersions": "<2.8.3 || >2.8.5"
+    },
+    {
+      "description": "Docker datasource: only Docker Hub returns release timestamps; GHCR and OCI Helm charts return none, and with minimumReleaseAge + prCreation=not-pending a timestamp-less release would stay 'pending' forever. timestamp-optional keeps the 1-day soak where timestamps exist and lets timestamp-less releases through.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ]
+}
