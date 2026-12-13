@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "clbs-io org-wide Renovate policy. Technology-neutral — layer a tech preset (:go, :helm) on top. Notes: rebaseWhen=automerging means non-automerge branches are never auto-rebased — refresh via the Dependency Dashboard or the 'rebase' label. Merge method is a GitHub repo setting; Renovate's automergeStrategy is not supported on GitHub and must not be set here.",
+  "description": "clbs-io org-wide Renovate policy. Technology-neutral — layer tech presets (:go, :npm, :python, :helm) on top. Automerge follows backward compatibility: updates that keep compatibility under the package's own versioning merge on a green pipeline; majors, 0.x minors, framework-stack minors and language or OS image jumps wait for review. Merge method is a GitHub repo setting; Renovate's automergeStrategy is not supported on GitHub and must not be set here.",
   "extends": [
     "config:recommended"
   ],
@@ -10,7 +10,7 @@
   "prCreation": "not-pending",
   "minimumReleaseAge": "1 day",
   "internalChecksFilter": "none",
-  "rebaseWhen": "automerging",
+  "rebaseWhen": "conflicted",
   "recreateWhen": "always",
   "prConcurrentLimit": 0,
   "branchConcurrentLimit": 0,
@@ -18,10 +18,19 @@
   "labels": [
     "dependencies"
   ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "dependencies",
+      "security"
+    ],
+    "minimumReleaseAge": null,
+    "prCreation": "immediate"
+  },
   "automergeType": "pr",
   "packageRules": [
     {
-      "description": "codacy/git-version 2.8.4/2.8.5 are broken; used in CI workflows across repos.",
+      "description": "codacy/git-version 2.8.4/2.8.5 are broken; used in CI workflows.",
       "matchPackageNames": [
         "codacy/git-version"
       ],
@@ -36,6 +45,54 @@
         "docker"
       ],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Our own packages: we own their compatibility, so non-major updates and digest moves automerge on a green pipeline.",
+      "matchPackageNames": [
+        "github.com/clbs-io/**",
+        "clbs-io/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Container images: a patch tag is a rebuild or bugfix of the same release, so it automerges. Minor and major tags usually move the language or OS release (python 3.15, alpine 3.25, node) and wait for review.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Container images whose minor tag is a bugfix release of the same major: PostgreSQL and Prometheus keep compatibility within a major.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/(^|/)postgres$/",
+        "/(^|/)prom/prometheus$/"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions and the images workflows run (service containers, job images) affect only CI: a break shows up as a failed run and never reaches a release, so minor and patch updates automerge. Majors wait for review.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true
     }
   ]
 }

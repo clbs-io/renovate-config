@@ -1,0 +1,91 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "npm repos. Layer on top of :base. Automerged on a green pipeline, 3 days after release: devDependencies minor+patch, runtime patch, runtime minors of packages at 1.0 or later. Waiting for review: majors, runtime 0.x minors, framework-stack minors.",
+  "packageRules": [
+    {
+      "description": "Automerged group: devDependencies minor+patch.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "devDependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "npm deps",
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Runtime dependency patches join the automerged group.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "groupName": "npm deps",
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Runtime dependency minors of packages at 1.0 or later keep compatibility under semver: one grouped PR, automerged on a green pipeline.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "npm runtime minors",
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "Runtime dependency minors of 0.x packages are breaking releases under semver: grouped separately and left for review.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchCurrentValue": "/^[~^]?0\\./",
+      "groupName": "npm 0.x minors",
+      "automerge": false
+    },
+    {
+      "description": "Framework stacks: minors move toolchain and peer requirements together, so they wait for review; their patches automerge through the rules above.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom",
+        "astro",
+        "@astrojs/**",
+        "primeng",
+        "@primeuix/**",
+        "primereact",
+        "primeicons",
+        "/^ag-grid-/",
+        "/^@ag-grid-/"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "automerge": false
+    }
+  ]
+}

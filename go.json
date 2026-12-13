@@ -1,12 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Go repos. Layer on top of :base. Automerge minor+patch for Go modules (deny-list below) — Go semver discipline is trustworthy.",
+  "description": "Go repos. Layer on top of :base. Go semver discipline is trustworthy: minor+patch automerge in one grouped PR; majors wait for review.",
   "postUpdateOptions": [
     "gomodTidy"
   ],
   "packageRules": [
     {
-      "description": "Automerge minor+patch for Go module deps. Majors always raise PRs. DENY-LIST offenders below this rule.",
+      "description": "Automerge minor+patch for Go module deps, batched into one grouped PR per repo so a release wave is a single CI run. Majors are a new import path and always wait for review. DENY-LIST offenders below this rule.",
       "matchManagers": [
         "gomod"
       ],
@@ -14,6 +14,22 @@
         "minor",
         "patch"
       ],
+      "groupName": "go module deps",
+      "automerge": true
+    },
+    {
+      "description": "ALLOW-LIST: modules that publish no release tags and are consumed by pseudo-version only. Their digest moves join the automerged group; any other digest waits for review.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "matchPackageNames": [
+        "k8s.io/utils",
+        "k8s.io/kube-openapi"
+      ],
+      "groupName": "go module deps",
       "automerge": true
     },
     {

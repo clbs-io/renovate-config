@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Python repos (requirements files, pyproject). Layer on top of :base. Minor+patch of packages at 1.0 or later automerge in one grouped PR, 3 days after release; majors and 0.x minors wait for review.",
+  "packageRules": [
+    {
+      "description": "Python minor+patch of packages at 1.0 or later: one grouped PR, automerged on a green pipeline, 3 days after release.",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "python deps",
+      "minimumReleaseAge": "3 days",
+      "automerge": true
+    },
+    {
+      "description": "0.x minors are breaking releases under semver; this also catches range constraints such as '>=0.14,<0.15'. Left for review in their own group.",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "matchCurrentValue": "/^\\s*(==|~=|>=|\\^|~)?\\s*0\\./",
+      "groupName": "python 0.x minors",
+      "automerge": false
+    }
+  ]
+}

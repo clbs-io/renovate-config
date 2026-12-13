@@ -21,22 +21,45 @@ Order matters: later presets override earlier ones.
 
 ## Presets
 
-| Preset | For | Automerge policy |
-|---|---|---|
-| `base` | every repo | none (org policy only: timezone, semantic commits, labels, 1-day soak, no rate limits, `rebaseWhen=automerging`, docker `timestamp-optional`, …) |
-| `go` | anything with `go.mod` | minor+patch for gomod; deny-list: grpc pin, go toolchain directives, golang image |
-| `helm` | anything with `Chart.yaml` | none; allow-list vetted charts per repo |
+| Preset | For |
+|---|---|
+| `base` | every repo: org policy, images, GitHub Actions, our own packages |
+| `go` | anything with `go.mod` |
+| `npm` | anything with `package.json` |
+| `python` | requirements files, `pyproject.toml` |
+| `helm` | anything with `Chart.yaml` |
 
-## Policy: deny-list vs allow-list
+## Policy: automerge what keeps compatibility
 
-Trustworthy semver -> broad automerge + deny-list (go).
-Untrustworthy semver -> no automerge + allow-list (helm charts).
-Majors are NEVER automerged anywhere.
+An update automerges when the package's own versioning promises
+compatibility and the PR's checks are green; everything else waits for
+review:
+
+- **Majors** never automerge.
+- **0.x minors** (npm, Python) are breaking releases under semver and wait.
+- **Framework stacks** (React, Astro, PrimeNG/PrimeReact, ag-grid)
+  wait for review on minors; their patches automerge.
+- **Container images**: patch tags automerge; minors usually move the
+  language or OS release and wait, except PostgreSQL and Prometheus
+  (minor = bugfix release).
+- **GitHub Actions** and images used only in workflows: minor and patch
+  automerge — only CI is affected.
+- **Our own packages** (`github.com/clbs-io/**`, `clbs-io/**`) automerge minor, patch and digest moves.
+- **Go**: minor and patch automerge in one grouped PR; digests only for
+  untagged modules (`k8s.io/utils`, `k8s.io/kube-openapi`).
+- **Helm charts** never automerge unless a repo allow-lists them.
+
+Automerged npm and Python updates wait 3 days after release (review PRs:
+1 day), so a compromised publish is usually withdrawn before it could
+merge unattended.
 
 To allow-list a vetted package, add a `packageRules` entry in the consumer
 repo; promote it into the shared preset once proven. For helm charts the
 rule must also ungroup the package (`"groupName": null`), otherwise the
 grouped chart branch never automerges.
+
+This repository is public: keep it to update policy. Internal hostnames,
+registry layouts and licence terms do not belong here.
 
 ## Strategy & limits (what `:base` actually sets)
 
@@ -53,8 +76,12 @@ lockfile-update defaults):
   `timestamp-optional` — only Docker Hub returns release timestamps; GHCR
   and OCI Helm charts return none and would otherwise stay pending
   forever.
-- **Rebase only what will automerge.** `rebaseWhen: automerging`; refresh
-  other branches via the Dependency Dashboard or the `rebase` label.
+- **Rebase on conflict.** `rebaseWhen: conflicted` — a branch is rebased
+  when it conflicts with its base branch, so review PRs stay mergeable;
+  a branch that is merely behind is left alone to save CI.
+- **Security fixes first.** `osvVulnerabilityAlerts` — updates that fix a
+  known vulnerability open at once, without the release-age soak,
+  labelled `security`.
 - **Closed PRs come back.** `recreateWhen: always` — to drop an update,
   disable it with a `packageRules` entry.
 - **Automerge is PR-based.** `automergeType: pr`; the merge method is the
