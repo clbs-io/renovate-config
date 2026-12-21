@@ -50,12 +50,16 @@
       "enabled": false
     },
     {
-      "description": "DENY-LIST: golang Docker base image is aligned with the CI toolchain manually (regex also catches registry-prefixed forms like docker.io/library/golang).",
+      "description": "DENY-LIST: a minor or major golang Docker base image jump changes the language and is aligned with the CI toolchain manually (regex also catches registry-prefixed forms like docker.io/library/golang). Patch releases carry the standard library's security fixes and follow :base, which automerges them.",
       "matchDatasources": [
         "docker"
       ],
       "matchPackageNames": [
         "/(^|\\/)golang$/"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "major"
       ],
       "enabled": false
     }
